@@ -1,0 +1,240 @@
+.MODEL SMALL
+.STACK 100H
+
+.DATA
+
+	DEVICES DB 00000000B
+
+	TITLE_MSG DB 13, 10, '8-BIT SMART ROOM CONTROL SYSTEM $'
+
+	MENU_MSG  DB 13, 10, '0. Toggle Room Lights      (Bit 0)'
+              DB 13, 10, '1. Toggle Ceiling Fan      (Bit 1)'
+              DB 13, 10, '2. Toggle AC               (Bit 2)'
+              DB 13, 10, '3. Toggle Smart Door Lock  (Bit 3)'
+              DB 13, 10, '4. Toggle Intruder Alarm   (Bit 4)'
+              DB 13, 10, '5. Toggle Security Camera  (Bit 5)'
+              DB 13, 10, '6. Toggle Wi-Fi Router     (Bit 6)'
+              DB 13, 10, '7. Toggle Backup Power     (Bit 7)'
+              DB 13, 10, '8. Security Mode   9. All Systems OFF   Q. Exit $'
+
+	STATUS_MSG DB 13, 10, 'Current Status : $'
+
+	CHOICE_MSG DB 13, 10, 'Enter choice : $'
+
+	STATE_FILE DB 'E:\STATE.TXT', 0
+	STATE_BUF  DB '00000000'
+
+.CODE
+
+MAIN PROC
+	MOV AX, @DATA
+	MOV DS, AX
+
+	; EXPORT INITIAL 00000000 STATE ON STARTUP
+	CALL EXPORT_STATE
+
+MENU_LOOP:
+	; TO DISPLAY MAIN TITLE MESSAGE
+	LEA DX, TITLE_MSG
+	MOV AH, 09H
+	INT 21H
+
+	; TO DISPLAY MENU OPTIONS
+	LEA DX, MENU_MSG
+	MOV AH, 09H
+	INT 21H
+
+	; TO DISPLAY STATUS MSG
+	LEA DX, STATUS_MSG
+	MOV AH, 09H
+	INT 21H
+
+	MOV BL, DEVICES      ; COPY DEVICES INTO BL SO ORIGINAL VALUE STAYS SAFE
+	MOV CX, 8            ; LOOP 8 TIMES TO PRINT 8 BITS
+
+PRINT_BITS:
+	SHL BL, 1            ; SHIFT LEFTMOST BIT INTO CARRY FLAG (CF)
+	JC PRINT_ONE         ; IF CF = 1, JUMP TO PRINT '1'
+
+	MOV DL, '0'          ; OTHERWISE PREPARE '0'
+	JMP SHOW_BIT
+
+PRINT_ONE:
+	MOV DL, '1'          ; PREPARE '1'
+
+SHOW_BIT:
+	MOV AH, 02H          ; PRINT SINGLE CHARACTER IN DL
+	INT 21H
+	LOOP PRINT_BITS      ; REPEAT FOR ALL 8 BITS
+
+	; DISPLAY MSG TO TAKE CHOICE
+	LEA DX, CHOICE_MSG
+	MOV AH, 09H
+	INT 21H
+
+	; GET USER CHOICE AS INPUT
+	MOV AH, 01H
+	INT 21H
+
+	; CHECK USER INPUT AND TAKE DECISION ACCORDING TO IT
+	; FOR EXIT
+	CMP AL, 'Q'
+	JE EXIT_PROG
+	CMP AL, 'q'
+	JE EXIT_PROG
+
+	; FOR ROOM LIGHTS (0-BIT)
+	CMP AL, '0'
+	JE TOGGLE_0
+
+	; FOR CEILING FAN (1-BIT)
+	CMP AL, '1'
+	JE TOGGLE_1
+
+	; FOR AC (2-BIT)
+	CMP AL, '2'
+	JE TOGGLE_2
+
+	; FOR SMART DOOR LOCK (3-BIT)
+	CMP AL, '3'
+	JE TOGGLE_3
+
+	; FOR INTRUDER ALARM (4-BIT)
+	CMP AL, '4'
+	JE TOGGLE_4
+
+	; FOR SECURITY CAMERA (5-BIT)
+	CMP AL, '5'
+	JE TOGGLE_5
+
+	; FOR WI-FI ROUTER (6-BIT)
+	CMP AL, '6'
+	JE TOGGLE_6
+
+	; FOR BACKUP POWER (7-BIT)
+	CMP AL, '7'
+	JE TOGGLE_7
+
+	; FOR SECURITY MODE
+	CMP AL, '8'
+	JE SEC_MODE
+
+	; FOR ALL SYSTEMS OFF
+	CMP AL, '9'
+	JE ALL_OFF
+
+	; FOR INVALID KEY
+	JMP MENU_LOOP
+
+EXIT_PROG:
+	MOV AH, 4CH
+	INT 21H
+
+TOGGLE_0:
+	XOR DEVICES, 00000001B ; TOGGLE ROOM LIGHTS
+	JMP UPDATE_DONE
+
+TOGGLE_1:
+	XOR DEVICES, 00000010B ; TOGGLE CEILING FAN
+	JMP UPDATE_DONE
+
+TOGGLE_2:
+	XOR DEVICES, 00000100B ; TOGGLE AC
+	JMP UPDATE_DONE
+
+TOGGLE_3:
+	XOR DEVICES, 00001000B ; TOGGLE SMART DOOR LOCK
+	JMP UPDATE_DONE
+
+TOGGLE_4:
+	XOR DEVICES, 00010000B ; TOGGLE INTRUDER ALARM
+	JMP UPDATE_DONE
+
+TOGGLE_5:
+	XOR DEVICES, 00100000B ; TOGGLE SECURITY CAMERA
+	JMP UPDATE_DONE
+
+TOGGLE_6:
+	XOR DEVICES, 01000000B ; TOGGLE WI-FI ROUTER
+	JMP UPDATE_DONE
+
+TOGGLE_7:
+	XOR DEVICES, 10000000B ; TOGGLE BACKUP POWER
+	JMP UPDATE_DONE
+
+SEC_MODE:
+	MOV DEVICES, 00111000B ; ON CAMERA, ALARM AND DOOR LOCK
+	JMP UPDATE_DONE
+
+ALL_OFF:
+	MOV DEVICES, 00000000B ; SET ALL TO 0 (OFF)
+
+UPDATE_DONE:
+	CALL EXPORT_STATE
+	JMP MENU_LOOP
+
+MAIN ENDP
+
+; ----------------------------------------------------------------------
+; EXPORT_STATE: Convert DEVICES (MSB to LSB) to 8 ASCII bytes and write
+;               them to E:\STATE.TXT without modifying DEVICES or any
+;               caller registers. Fails silently if E: is unavailable.
+; ----------------------------------------------------------------------
+EXPORT_STATE PROC
+	PUSH AX
+	PUSH BX
+	PUSH CX
+	PUSH DX
+	PUSH SI
+
+	; Convert DEVICES into 8 ASCII '0'/'1' chars in STATE_BUF (Bit 7 -> Bit 0)
+	MOV BL, DEVICES
+	LEA SI, STATE_BUF
+	MOV CX, 8
+
+BUILD_BUF:
+	SHL BL, 1
+	JC BIT_IS_ONE
+	MOV BYTE PTR [SI], '0'
+	JMP NEXT_BUF_BIT
+
+BIT_IS_ONE:
+	MOV BYTE PTR [SI], '1'
+
+NEXT_BUF_BIT:
+	INC SI
+	LOOP BUILD_BUF
+
+	; Create or truncate E:\STATE.TXT (DOS INT 21H, AH=3CH)
+	MOV AH, 3CH
+	XOR CX, CX             ; Normal file attribute
+	LEA DX, STATE_FILE
+	INT 21H
+	JC EXPORT_DONE         ; Create/truncate failed; keep menu working
+
+	MOV BX, AX             ; Store opened file handle in BX
+
+	; Write exactly 8 bytes from STATE_BUF (DOS INT 21H, AH=40H)
+	MOV AH, 40H
+	MOV CX, 8
+	LEA DX, STATE_BUF
+	INT 21H
+	JC CLOSE_HANDLE        ; On write error, close handle and return safely
+	CMP AX, 8
+	JNE CLOSE_HANDLE       ; On partial write, close handle and return safely
+
+CLOSE_HANDLE:
+	; Always close opened handle (DOS INT 21H, AH=3EH)
+	MOV AH, 3EH
+	INT 21H
+
+EXPORT_DONE:
+	POP SI
+	POP DX
+	POP CX
+	POP BX
+	POP AX
+	RET
+EXPORT_STATE ENDP
+
+END MAIN

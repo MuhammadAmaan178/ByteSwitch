@@ -1,0 +1,123 @@
+/* 2D Smart Room Visual Effects & Animation Rules */
+
+@keyframes fanRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes acAirBreeze {
+  0% {
+    opacity: 0.15;
+    transform: translateY(0px) scaleX(0.96);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateY(10px) scaleX(1.02);
+  }
+  100% {
+    opacity: 0.15;
+    transform: translateY(20px) scaleX(0.96);
+  }
+}
+
+@keyframes cameraLedBlink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes cameraFovPulse {
+  0%, 100% {
+    opacity: 0.18;
+  }
+  50% {
+    opacity: 0.32;
+  }
+}
+
+@keyframes alarmPulse {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes wifiWaveExpand {
+  0% {
+    opacity: 0.2;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0.2;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes batteryBarGlow {
+  0%, 100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Animation classes */
+.anim-fan-spinning {
+  animation: fanRotate 2.5s linear infinite;
+  transform-origin: 400px 255px;
+}
+
+.anim-ac-airflow {
+  animation: acAirBreeze 2.2s ease-in-out infinite;
+}
+
+.anim-cam-led {
+  animation: cameraLedBlink 1.4s ease-in-out infinite;
+}
+
+.anim-cam-fov {
+  animation: cameraFovPulse 3s ease-in-out infinite;
+}
+
+.anim-alarm-pulse {
+  animation: alarmPulse 1.6s ease-in-out infinite;
+  transform-origin: 752px 432px;
+}
+
+.anim-wifi-wave {
+  animation: wifiWaveExpand 2s ease-in-out infinite;
+  transform-origin: 72px 424px;
+}
+
+.anim-power-glow {
+  animation: batteryBarGlow 2.5s ease-in-out infinite;
+}
+
+/* Reduced motion preference override */
+@media (prefers-reduced-motion: reduce) {
+  .anim-fan-spinning,
+  .anim-ac-airflow,
+  .anim-cam-led,
+  .anim-cam-fov,
+  .anim-alarm-pulse,
+  .anim-wifi-wave,
+  .anim-power-glow {
+    animation: none !important;
+  }
+}

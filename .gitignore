@@ -1,0 +1,17 @@
+# Dependencies & virtual environments
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Build outputs
+dist/
+*.OBJ
+*.EXE
+*.MAP
+
+# Local environment & runtime state
+.env
+.env.local
+STATE.TXT
