@@ -43,6 +43,8 @@ MENU_LOOP:
 	MOV AH, 09H
 	INT 21H
 
+	CALL SEND_HARDWARE
+
 	MOV BL, DEVICES      ;COPY DEVICES INTO BL SO ORIGINAL VALUE STAYS SAFE
 	MOV CX, 8            ;LOOP 8 TIMES TO PRINT 8 BITS
 
@@ -164,4 +166,12 @@ EXIT_PROG:
 	MOV AH, 4CH
 	INT 21H
 MAIN ENDP
+
+SEND_HARDWARE PROC       
+	MOV DX, 0378H        ; LPT1 parallel port address
+	MOV AL, DEVICES      ; Load 8-bit room state
+	OUT DX, AL           ; Send all 8 bits to parallel port pins
+	RET
+SEND_HARDWARE ENDP
+
 END MAIN
