@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Home, Eye, Radio } from 'lucide-react';
-import SmartRoomView from './SmartRoomView';
+import SmartRoom3D from './SmartRoom3D';
 import { ROOM_PRESETS } from '../../data/roomState';
 import { CONNECTION_STATUS } from '../../hooks/useBitRoomTelemetry';
 
@@ -33,7 +33,7 @@ export default function RoomPlaceholder({
         <div className="flex items-center gap-2">
           <Home className="h-4 w-4 text-ink-secondary" />
           <h2 className="text-sm font-semibold uppercase tracking-wider text-ink font-mono">
-            Main Room Area (2D Architectural View)
+            Main Room Area (3D Isometric Cutaway)
           </h2>
         </div>
 
@@ -85,18 +85,22 @@ export default function RoomPlaceholder({
         </div>
       </div>
 
-      {/* 2D Smart Room Architectural Canvas */}
-      <div className="mt-3 flex-1 min-h-[360px] sm:min-h-[420px] flex items-center justify-center rounded border border-border-subtle bg-canvas-subtle p-2 sm:p-4">
-        <SmartRoomView deviceStates={displayedDeviceStates} />
+      {/* 3D Smart Room Isometric Cutaway Canvas */}
+      <div className="mt-3 flex-1 min-h-[380px] sm:min-h-[440px] flex items-center justify-center rounded border border-border-subtle bg-slate-950 p-1">
+        <SmartRoom3D
+          deviceStates={displayedDeviceStates}
+          connectionStatus={connectionStatus}
+          isPreviewMode={isPreviewMode}
+        />
       </div>
 
       {/* Architectural Meta Bar */}
       <div className="mt-3 flex flex-col gap-1.5 border-t border-border-subtle pt-2.5 text-[11px] font-mono text-ink-muted">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            <span>Scale: Top-Down Orthographic</span>
+            <span>Scale: 3D Isometric Cutaway</span>
             <span>&bull;</span>
-            <span>Landscape (16:10)</span>
+            <span>Interactive Orbit</span>
           </div>
           <div className="text-right">
             <span>

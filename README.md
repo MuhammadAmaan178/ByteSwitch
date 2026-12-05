@@ -25,7 +25,10 @@ Inside **DOSBox**, the 8086 assembly program packs the `ON`/`OFF` states of eigh
   - **Full Load (`11111111`):** Automatically detected when all 8 devices are toggled `ON`.
   - **Custom Configuration:** Any other valid 8-bit combination.
 - **Real-Time Dashboard Synchronization:** Automatic updates via Server-Sent Events (`EventSource`) with initial state fetch (`GET /api/state`), health checking (`GET /api/health`), automatic reconnection, and last-valid-state retention during connection drops.
-- **2D Top-Down Architectural Room Visualization:** Fixed orthographic SVG smart room showing warm lighting vs. natural window daylight, ceiling fan rotation, AC airflow ripples, camera recording LED/FOV cone, intruder alarm pulse, smart door lock state, Wi-Fi signal waves, and backup power battery bars (with `prefers-reduced-motion` support and an isolated local **Room Visual Preview** selector).
+- **Interactive 3D Smart Room & First-Person POV Mode:**
+  - **Photorealistic 3D Isometric Cutaway:** Built with Three.js (`@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`) featuring procedural PBR textures (hardwood floor, drywall, woven rug), ACES Filmic tone mapping, `<Environment>`, `<ContactShadows>`, and optical `<Bloom>` effects, plus smooth camera presets (`Isometric`, `Security Door`, `Ceiling`) and an isolated local **Room Visual Preview** selector.
+  - **First-Person Character POV Mode:** Triggered via the `Enter Room (POV)` button or by zooming inside the room; encloses all four walls and ceiling and supports `WASD` / Arrow-key walking with furniture collision, `PointerLockControls` mouse look, center-screen raycast device inspection, and a live corner glassmorphic HUD panel.
+  - **Realistic Physical ON/OFF Appliance States:** Motorized AC louver & `22°C` LED display with wispy airflow, ceiling fan inertia spin-up/down, door deadbolt latch & hinged door opening, PTZ camera patrol sweep & volumetric scan beam, spinning alarm strobe, sequential router boot LEDs, and UPS OLED/battery charge bars & baseboard power pulse.
 - **Device Status & Register Telemetry:** Live `ON`/`OFF` status cards (Bit 7 to Bit 0), HEX (`0x00`–`0xFF`), decimal (`0`–`255`), 8-bit binary pattern, ~1-second changed-bit highlight, and a session-only Activity Timeline (latest 5 transitions).
 - **Strict Read-Only Telemetry:** The React dashboard and Flask bridge never mutate hardware states; DOSBox is the sole control interface.
 
@@ -42,7 +45,7 @@ Inside **DOSBox**, the 8086 assembly program packs the `ON`/`OFF` states of eigh
 |---|---|
 | **Low-Level Controller** | 16-bit Intel 8086 Assembly (`.MODEL SMALL`), Borland Turbo Assembler (`TASM.EXE` 4.1) & Turbo Linker (`TLINK.EXE` 7.1), DOSBox `0.74` |
 | **State Bridge Backend** | Python `3.12+` (verified on `3.12.10`), Flask (`>=3.0.0,<4.0.0`), Flask-Cors (`>=4.0.0,<5.0.0`) |
-| **Frontend Dashboard** | React (`^18.3.1`), React DOM (`^18.3.1`), Vite (`^6.0.3`), JavaScript (ES Modules), Tailwind CSS (`^3.4.16`), Lucide React (`^1.16.0`) |
+| **Frontend Dashboard** | React (`^18.3.1`), React DOM (`^18.3.1`), Vite (`^6.0.3`), Three.js (`0.169.0`), `@react-three/fiber` (`^8.17.10`), `@react-three/drei` (`^9.117.3`), `@react-three/postprocessing` (`^2.16.3`), Tailwind CSS (`^3.4.16`), Lucide React (`^1.16.0`) |
 
 ---
 
@@ -119,8 +122,10 @@ BitRoom/
             ├── layout/Footer.jsx
             ├── register/RegisterSectionPlaceholder.jsx
             └── room/
-                ├── RoomPlaceholder.jsx  # Hosts live room view & isolated Room Visual Preview
-                ├── SmartRoomView.jsx    # 2D architectural top-down SVG smart room
+                ├── RoomPlaceholder.jsx  # Hosts live 3D room view & isolated Room Visual Preview
+                ├── SmartRoom3D.jsx      # Interactive 3D isometric & first-person POV smart room
+                ├── roomTextures.js      # Procedural HTML5 Canvas PBR textures
+                ├── SmartRoomView.jsx    # Legacy 2D architectural top-down SVG smart room
                 └── roomEffects.css      # CSS animations & reduced-motion media query
 ```
 
@@ -438,7 +443,7 @@ Compiles and bundles the React + Tailwind application into `frontend/dist/` via 
 
 ## 17. Project Limitations and Security
 
-- **Local Development Only:** BitRoom-8086 is designed for local educational/testing workflows on a single Windows machine.
+- **Local Development Only:** BitRoom-8086 is designed as an independent local project for single-machine Windows workflows.
 - **Flask Development Server:** `bridge.py` uses Flask's built-in development server (`app.run(...)`), which is not hardened for production traffic. Do not expose port `5000` or `5173` to untrusted networks without proper reverse proxying, TLS, and access controls.
 - **Read-Only Telemetry Model:** The React dashboard cannot trigger DOSBox actions; hardware states only change inside DOSBox via `BRLIVE.EXE`.
 - **File-Based Polling:** The Python bridge reads `STATE.TXT` at 150ms intervals rather than hooking DOSBox memory directly. Placing the runtime folder outside OneDrive-synced directories prevents file-locking contention.
